@@ -1016,7 +1016,7 @@ const menuSaved=()=>{const has=S.cash>300||S.respect>0||Object.keys(S.props).len
 {const FC=window.FIREBASE_CONFIG;
  if(!(FC&&FC.apiKey&&window.firebase)){setCs("☁️ الحفظ السحابي مش متفعّل (إعدادات Firebase فاضية). الحفظ على الجهاز.")}
  else try{firebase.initializeApp(FC);const au=firebase.auth(),fs=firebase.firestore();$("gBtn").hidden=false;setCs("☁️ سجّل بجوجل عشان تحفظ تقدمك على حسابك");
-  $("gBtn").onclick=()=>{const p=new firebase.auth.GoogleAuthProvider();au.signInWithPopup(p).catch(()=>au.signInWithRedirect(p))};
+  $("gBtn").onclick=()=>{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});setCs("☁️ بيفتح اختيار حساب جوجل…");au.signInWithPopup(p).catch(err=>{const c=err&&err.code||"";if(c==="auth/unauthorized-domain")setCs("☁️ الدومين ده مش مضاف في Firebase: Authentication > Settings > Authorized domains وضيف "+location.hostname);else if(c==="auth/popup-blocked")au.signInWithRedirect(p);else if(c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request")setCs("☁️ اتقفلت نافذة جوجل. جرّب تاني.");else if(c==="auth/operation-not-allowed")setCs("☁️ فعّل Google في Firebase: Authentication > Sign-in method.");else setCs("☁️ فشل تسجيل الدخول ("+c+")")})};
   $("outBtn").onclick=()=>{cloud=null;cloudOK=false;au.signOut()};
   au.onAuthStateChanged(async u=>{
    if(!u){cloud=null;cloudOK=false;$("gBtn").hidden=false;$("outBtn").hidden=true;setCs("☁️ سجّل بجوجل عشان تحفظ تقدمك على حسابك");return}
